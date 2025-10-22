@@ -1,0 +1,41 @@
+[build]
+  command = "bash build.sh"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.9"
+  PIP_CACHE_DIR = "/opt/buildhome/.pip_cache"
+
+# Alternative build command if bash script fails
+# command = "python -m pip install --upgrade pip && pip install -r requirements.txt && python test_dependencies.py && python generate_static_site.py"
+
+# Redirect all routes to index.html for SPA behavior
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# Cache static assets
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+# Development settings
+[dev]
+  command = "python -m http.server 8050 --directory dist"
+  port = 8050
